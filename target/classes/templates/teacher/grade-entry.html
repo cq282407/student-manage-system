@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>成绩录入</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-edit mr-2 text-primary"></i>
+                    成绩录入 - <span class="font-weight-bold" th:text="${course.courseName}"></span>
+                </span>
+                <a href="/teacher/courses" class="btn btn-sm btn-light text-secondary"><i
+                        class="fas fa-arrow-left mr-1"></i>返回</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="pl-4">学号</th>
+                            <th>姓名</th>
+                            <th>当前成绩</th>
+                            <th class="text-right pr-4">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="sc : ${studentCourses}">
+                            <td class="pl-4" th:text="${sc.student.username}"></td>
+                            <td class="font-weight-bold" th:text="${sc.student.realName}"></td>
+                            <td>
+                                <th:block th:each="g : ${grades}" th:if="${g.studentId == sc.studentId}">
+                                    <span class="font-weight-bold text-primary" th:text="${g.score}"></span>
+                                    <span class="text-muted small ml-1" th:text="'(' + ${g.gradeLevel} + ')'"></span>
+                                </th:block>
+                                <span class="text-muted font-italic"
+                                    th:unless="${#lists.contains(grades.![studentId], sc.studentId)}">未录入</span>
+                            </td>
+                            <td class="text-right pr-4">
+                                <button class="btn btn-sm btn-outline-primary grade-btn"
+                                    th:data-studentid="${sc.studentId}" th:data-courseid="${course.id}"
+                                    th:data-name="${sc.student.realName}">
+                                    <i class="fas fa-pen mr-1"></i> 录入
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script>
+            // 保留原有逻辑，适配新 UI
+            $(document).ready(function () {
+                $('.grade-btn').click(function () {
+                    var studentId = $(this).data('studentid');
+                    var courseId = $(this).data('courseid');
+                    var studentName = $(this).data('name');
+                    var score = prompt('请输入 ' + studentName + ' 的成绩 (0-100):');
+                    if (score !== null && score !== '') {
+                        var scoreNum = parseFloat(score);
+                        if (isNaN(scoreNum) || scoreNum < 0 || scoreNum > 100) {
+                            alert('请输入有效的成绩 (0-100)');
+                            return;
+                        }
+                        $.post('/teacher/grade/save', {
+                            studentId: studentId,
+                            courseId: courseId,
+                            score: score
+                        }, function (res) {
+                            if (res === 'success') {
+                                // 简单刷新，或者优化体验做局部更新(为了兼容性这里保持刷新)
+                                location.reload();
+                            } else {
+                                alert('保存失败: ' + res);
+                            }
+                        }).fail(function () {
+                            alert('请求失败，请重试');
+                        });
+                    }
+                });
+            });
+        </script>
+    </div>
+</body>
+
+</html>

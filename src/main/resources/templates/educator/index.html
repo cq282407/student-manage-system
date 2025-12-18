@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>教务员首页</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <h4 class="mb-4 font-weight-bold">教务工作台</h4>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon bg-indigo-light">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 th:text="${courseCount}">0</h3>
+                    <p>课程总数</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-emerald-light">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 th:text="${studentCount}">0</h3>
+                    <p>学生总数</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="fas fa-info-circle mr-2 text-primary"></i> 快捷操作
+            </div>
+            <div class="card-body">
+                <div class="d-flex">
+                    <a href="/educator/course/add" class="btn btn-outline-primary mr-3">
+                        <i class="fas fa-plus mr-1"></i> 添加课程
+                    </a>
+                    <a href="/educator/courses" class="btn btn-outline-secondary">
+                        <i class="fas fa-list mr-1"></i> 课程列表
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

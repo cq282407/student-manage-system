@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>用户表单</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <span th:text="${user != null ? '编辑用户' : '添加用户'}"></span>
+                    </div>
+                    <div class="card-body">
+                        <form action="/admin/user/save" method="post">
+                            <input type="hidden" name="id" th:value="${user?.id}">
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>用户名 <span class="text-danger">*</span></label>
+                                    <input type="text" name="username" class="form-control" th:value="${user?.username}"
+                                        required th:readonly="${user != null}" placeholder="请输入用户名">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>姓名 <span class="text-danger">*</span></label>
+                                    <input type="text" name="realName" class="form-control" th:value="${user?.realName}"
+                                        required placeholder="请输入真实姓名">
+                                </div>
+                            </div>
+
+                            <div class="form-group" th:if="${user == null}">
+                                <label>密码</label>
+                                <input type="password" name="password" class="form-control" placeholder="默认密码: 123456">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>角色 <span class="text-danger">*</span></label>
+                                    <select name="role" class="form-control" required>
+                                        <option value="">请选择角色...</option>
+                                        <option value="ADMIN" th:selected="${user?.role == 'ADMIN'}">管理员</option>
+                                        <option value="EDUCATOR" th:selected="${user?.role == 'EDUCATOR'}">教务员</option>
+                                        <option value="TEACHER" th:selected="${user?.role == 'TEACHER'}">教师</option>
+                                        <option value="STUDENT" th:selected="${user?.role == 'STUDENT'}">学生</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>性别</label>
+                                    <select name="gender" class="form-control">
+                                        <option value="">请选择...</option>
+                                        <option value="男" th:selected="${user?.gender == '男'}">男</option>
+                                        <option value="女" th:selected="${user?.gender == '女'}">女</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>电话</label>
+                                <input type="text" name="phone" class="form-control" th:value="${user?.phone}"
+                                    placeholder="联系电话">
+                            </div>
+
+                            <div class="form-group">
+                                <label>院系</label>
+                                <select name="deptId" class="form-control">
+                                    <option value="">请选择院系...</option>
+                                    <option th:each="dept : ${departments}" th:value="${dept.id}"
+                                        th:text="${dept.deptName}" th:selected="${user?.deptId == dept.id}"></option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>班级 (学生必选)</label>
+                                <select name="classId" class="form-control">
+                                    <option value="">请选择班级...</option>
+                                    <option th:each="clazz : ${classes}" th:value="${clazz.id}"
+                                        th:text="${clazz.className}" th:selected="${user?.classId == clazz.id}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>状态</label>
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" id="statusSwitch" name="status"
+                                        value="1" th:checked="${user?.status == 1 || user == null}">
+                                    <label class="custom-control-label" for="statusSwitch">启用账户</label>
+                                </div>
+                                <!-- 添加一个 hidden input 确保未选中时传值 0，需配合后端处理，或保持原样select -->
+                                <select name="status" class="form-control mt-2" style="display:none;" id="statusSelect">
+                                    <option value="1" th:selected="${user?.status == 1 || user == null}">启用</option>
+                                    <option value="0" th:selected="${user?.status == 0}">禁用</option>
+                                </select>
+                            </div>
+
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-primary px-4">保存设置</button>
+                                <a href="/admin/users" class="btn btn-light ml-2">返回列表</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            // Simple script to sync checkbox and hidden select
+            document.getElementById('statusSwitch').addEventListener('change', function () {
+                document.getElementById('statusSelect').value = this.checked ? '1' : '0';
+            });
+            // Init
+            document.getElementById('statusSelect').value = document.getElementById('statusSwitch').checked ? '1' : '0';
+        </script>
+    </div>
+</body>
+
+</html>

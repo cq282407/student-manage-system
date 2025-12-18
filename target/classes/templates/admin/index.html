@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>管理员首页</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <h4 class="mb-4 font-weight-bold">系统概览</h4>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon bg-indigo-light">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 th:text="${studentCount}">0</h3>
+                    <p>学生总数</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-emerald-light">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 th:text="${teacherCount}">0</h3>
+                    <p>教师总数</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-amber-light">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 th:text="${courseCount}">0</h3>
+                    <p>课程总数</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <i class="fas fa-bullhorn mr-2 text-primary"></i> 系统公告
+            </div>
+            <div class="card-body">
+                <p>欢迎使用新版学生成绩管理系统！</p>
+                <p class="text-muted">当前系统已升级至 V2.0，带来全新的视觉体验和交互设计。</p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

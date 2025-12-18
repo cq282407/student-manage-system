@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>成绩统计</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background: linear-gradient(180deg, #f093fb 0%, #f5576c 100%);
+            padding-top: 20px;
+        }
+
+        .sidebar .logo {
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 15px 25px;
+            display: block;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 15px 25px;
+            margin: -20px -20px 20px -20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .stat-box.avg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-box.excellent {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .stat-box.good {
+            background: linear-gradient(135deg, #56CCF2 0%, #2F80ED 100%);
+        }
+
+        .stat-box.medium {
+            background: linear-gradient(135deg, #F2C94C 0%, #F2994A 100%);
+        }
+
+        .stat-box.pass {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-box.fail {
+            background: linear-gradient(135deg, #868F96 0%, #596164 100%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">🎓 成绩管理系统</div>
+        <a class="nav-link" href="/teacher/index"><i class="fas fa-home"></i>首页</a>
+        <a class="nav-link active" href="/teacher/courses"><i class="fas fa-book"></i>我的课程</a>
+        <div style="position: absolute; bottom: 20px; width: 100%;"><a class="nav-link" href="/logout"><i
+                    class="fas fa-sign-out-alt"></i>退出登录</a></div>
+    </div>
+    <div class="main-content">
+        <div class="top-bar"><span>欢迎您，<strong th:text="${session.loginUser.realName}"></strong> 老师</span><span
+                class="badge badge-success">教师</span></div>
+        <h4 th:text="'成绩统计 - ' + ${course.courseName}"></h4>
+        <a href="/teacher/courses" class="btn btn-secondary mb-3">返回</a>
+        <div class="row mb-4">
+            <div class="col-md-2">
+                <div class="stat-box avg">
+                    <h3 th:text="${avgScore != null ? #numbers.formatDecimal(avgScore, 1, 1) : '-'}"></h3>
+                    <p>平均分</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-box excellent">
+                    <h3 th:text="${excellentCount}"></h3>
+                    <p>优秀(≥90)</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-box good">
+                    <h3 th:text="${goodCount}"></h3>
+                    <p>良好(80-89)</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-box medium">
+                    <h3 th:text="${mediumCount}"></h3>
+                    <p>中等(70-79)</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-box pass">
+                    <h3 th:text="${passCount}"></h3>
+                    <p>及格(60-69)</p>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="stat-box fail">
+                    <h3 th:text="${failCount}"></h3>
+                    <p>不及格(&lt;60)</p>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">成绩明细</div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>排名</th>
+                            <th>学号</th>
+                            <th>姓名</th>
+                            <th>成绩</th>
+                            <th>绩点</th>
+                            <th>等级</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="g,stat : ${grades}">
+                            <td th:text="${stat.index + 1}"></td>
+                            <td th:text="${g.student.username}"></td>
+                            <td th:text="${g.student.realName}"></td>
+                            <td th:text="${g.score}"></td>
+                            <td th:text="${g.gradePoint}"></td>
+                            <td>
+                                <span class="badge badge-success" th:if="${g.gradeLevel == '优秀'}">优秀</span>
+                                <span class="badge badge-info" th:if="${g.gradeLevel == '良好'}">良好</span>
+                                <span class="badge badge-warning" th:if="${g.gradeLevel == '中等'}">中等</span>
+                                <span class="badge badge-secondary" th:if="${g.gradeLevel == '及格'}">及格</span>
+                                <span class="badge badge-danger" th:if="${g.gradeLevel == '不及格'}">不及格</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

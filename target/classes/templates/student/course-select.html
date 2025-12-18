@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>选课中心</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-plus-circle mr-2 text-primary"></i> 可选课程列表
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="pl-4">课程编码</th>
+                            <th>课程名称</th>
+                            <th>学分</th>
+                            <th>学时</th>
+                            <th>授课教师</th>
+                            <th>剩余名额</th>
+                            <th class="text-right pr-4">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${courses}">
+                            <td class="pl-4" th:text="${c.courseCode}"></td>
+                            <td class="font-weight-bold" th:text="${c.courseName}"></td>
+                            <td th:text="${c.credit}"></td>
+                            <td th:text="${c.hours}"></td>
+                            <td th:text="${c.teacher?.realName}"></td>
+                            <td>
+                                <span class="badge"
+                                    th:classappend="${(c.maxStudents - c.currentStudents) > 10 ? 'badge-success' : 'badge-warning'}"
+                                    th:text="${c.maxStudents - c.currentStudents}">
+                                </span>
+                            </td>
+                            <td class="text-right pr-4">
+                                <button class="btn btn-sm btn-success select-btn" th:data-id="${c.id}">
+                                    <i class="fas fa-plus mr-1"></i> 选课
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <script>
+            $(document).ready(function () {
+                $('.select-btn').click(function () {
+                    var courseId = $(this).data('id');
+                    var btn = $(this);
+                    btn.prop('disabled', true);
+
+                    $.post('/student/course/select', { courseId: courseId }, function (res) {
+                        alert(res);
+                        if (res === '选课成功') {
+                            location.reload();
+                        } else {
+                            btn.prop('disabled', false);
+                        }
+                    }).fail(function () {
+                        alert('请求失败，请重试');
+                        btn.prop('disabled', false);
+                    });
+                });
+            });
+        </script>
+    </div>
+</body>
+
+</html>

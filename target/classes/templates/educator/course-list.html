@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>课程管理</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="fas fa-book mr-2 text-primary"></i>课程列表</span>
+                <a href="/educator/course/add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> 添加课程</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="pl-4">课程编码</th>
+                            <th>课程名称</th>
+                            <th>学分</th>
+                            <th>学时</th>
+                            <th>授课教师</th>
+                            <th>选课人数</th>
+                            <th>状态</th>
+                            <th class="text-right pr-4">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${courses}">
+                            <td class="pl-4" th:text="${c.courseCode}"></td>
+                            <td class="font-weight-bold" th:text="${c.courseName}"></td>
+                            <td th:text="${c.credit}"></td>
+                            <td th:text="${c.hours}"></td>
+                            <td th:text="${c.teacher?.realName}"></td>
+                            <td>
+                                <span class="badge badge-light border"
+                                    th:text="${c.currentStudents + '/' + c.maxStudents}"></span>
+                            </td>
+                            <td>
+                                <span class="badge badge-success" th:if="${c.status == 1}">开放选课</span>
+                                <span class="badge badge-secondary" th:if="${c.status != 1}">已关闭</span>
+                            </td>
+                            <td class="text-right pr-4">
+                                <a th:href="@{/educator/course/edit/{id}(id=${c.id})}"
+                                    class="btn btn-sm btn-light text-primary mr-1" title="编辑"><i
+                                        class="fas fa-edit"></i></a>
+                                <a th:href="@{/educator/course/toggle/{id}(id=${c.id})}"
+                                    class="btn btn-sm btn-light text-info mr-1"
+                                    th:title="${c.status == 1 ? '关闭选课' : '开放选课'}">
+                                    <i class="fas" th:classappend="${c.status == 1 ? 'fa-lock' : 'fa-lock-open'}"></i>
+                                </a>
+                                <a th:href="@{/educator/course/delete/{id}(id=${c.id})}"
+                                    class="btn btn-sm btn-light text-danger" onclick="return confirm('确定删除?')"
+                                    title="删除"><i class="fas fa-trash"></i></a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>我的成绩</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 bg-primary text-white shadow-sm"
+                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="card-body text-center">
+                        <h5 class="card-title text-white-50">平均成绩</h5>
+                        <h2 class="display-4 font-weight-bold"
+                            th:text="${avgScore != null ? #numbers.formatDecimal(avgScore, 1, 2) : '暂无'}"></h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-award mr-2 text-primary"></i> 成绩单
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="pl-4">课程编码</th>
+                            <th>课程名称</th>
+                            <th>学分</th>
+                            <th>成绩</th>
+                            <th>绩点</th>
+                            <th>等级</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="g : ${grades}">
+                            <td class="pl-4" th:text="${g.course.courseCode}"></td>
+                            <td class="font-weight-bold" th:text="${g.course.courseName}"></td>
+                            <td th:text="${g.course.credit}"></td>
+                            <td class="font-weight-bold text-primary" th:text="${g.score}"></td>
+                            <td th:text="${g.gradePoint}"></td>
+                            <td>
+                                <span class="badge" th:classappend="${
+                                    g.gradeLevel == '优秀' ? 'badge-success' : 
+                                    (g.gradeLevel == '良好' ? 'badge-info' : 
+                                    (g.gradeLevel == '中等' ? 'badge-warning' : 
+                                    (g.gradeLevel == '不及格' ? 'badge-danger' : 'badge-secondary')))
+                                }" th:text="${g.gradeLevel}"></span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

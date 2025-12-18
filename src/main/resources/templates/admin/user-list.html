@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>用户管理</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="fas fa-users mr-2 text-primary"></i>用户列表</span>
+                <a href="/admin/user/add" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> 添加用户</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="pl-4">ID</th>
+                            <th>用户名</th>
+                            <th>姓名</th>
+                            <th>角色</th>
+                            <th>性别</th>
+                            <th>电话</th>
+                            <th>院系</th>
+                            <th>状态</th>
+                            <th class="text-right pr-4">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="user : ${users}">
+                            <td class="pl-4 font-weight-bold" th:text="${user.id}"></td>
+                            <td th:text="${user.username}"></td>
+                            <td class="font-weight-bold" th:text="${user.realName}"></td>
+                            <td>
+                                <span class="badge badge-info" th:if="${user.role == 'ADMIN'}">管理员</span>
+                                <span class="badge badge-warning" th:if="${user.role == 'EDUCATOR'}">教务员</span>
+                                <span class="badge badge-success" th:if="${user.role == 'TEACHER'}">教师</span>
+                                <span class="badge badge-primary" th:if="${user.role == 'STUDENT'}">学生</span>
+                            </td>
+                            <td th:text="${user.gender}"></td>
+                            <td th:text="${user.phone}"></td>
+                            <td th:text="${user.department?.deptName ?: '-'}"></td>
+                            <td>
+                                <span class="badge badge-success" th:if="${user.status == 1}">启用</span>
+                                <span class="badge badge-danger" th:if="${user.status != 1}">禁用</span>
+                            </td>
+                            <td class="text-right pr-4">
+                                <a th:href="@{/admin/user/edit/{id}(id=${user.id})}"
+                                    class="btn btn-sm btn-light text-primary mr-1" title="编辑"><i
+                                        class="fas fa-edit"></i></a>
+                                <a href="javascript:void(0)" th:onclick="'deleteUser(' + ${user.id} + ')'"
+                                    class="btn btn-sm btn-light text-danger" title="删除"><i class="fas fa-trash"></i></a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function deleteUser(id) {
+            if (confirm('确定删除该用户吗？')) {
+                $.get('/admin/user/delete/' + id, function (res) {
+                    if (res === 'success') {
+                        location.reload();
+                    } else {
+                        alert(res);
+                    }
+                }).fail(function () {
+                    alert('请求失败，请检查网络或联系管理员');
+                });
+            }
+        }
+    </script>
+</body>
+
+</html>

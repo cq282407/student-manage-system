@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>班级管理</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="fas fa-chalkboard mr-2 text-primary"></i>班级列表</span>
+                <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#classModal"
+                    onclick="clearForm()">
+                    <i class="fas fa-plus"></i> 添加班级
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="pl-4">ID</th>
+                            <th>班级编码</th>
+                            <th>班级名称</th>
+                            <th>年级</th>
+                            <th>所属专业</th>
+                            <th class="text-right pr-4">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${classes}">
+                            <td class="pl-4 font-weight-bold" th:text="${c.id}"></td>
+                            <td th:text="${c.classCode}"></td>
+                            <td class="font-weight-bold" th:text="${c.className}"></td>
+                            <td th:text="${c.gradeYear}"></td>
+                            <td th:text="${c.major?.majorName}"></td>
+                            <td class="text-right pr-4">
+                                <button class="btn btn-sm btn-light text-primary mr-1 edit-btn" th:data-id="${c.id}"
+                                    th:data-code="${c.classCode}" th:data-name="${c.className}"
+                                    th:data-major="${c.majorId}" th:data-grade="${c.gradeYear}" title="编辑">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <a href="javascript:void(0)" th:onclick="'deleteClass(' + ${c.id} + ')'"
+                                    class="btn btn-sm btn-light text-danger" title="删除">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="classModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem;">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title font-weight-bold">班级信息</h5>
+                        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                    </div>
+                    <form action="/admin/class/save" method="post" id="classForm">
+                        <div class="modal-body">
+                            <input type="hidden" name="id" id="classId">
+                            <div class="form-group">
+                                <label class="font-weight-500">班级编码</label>
+                                <input type="text" name="classCode" id="classCode" class="form-control" required
+                                    placeholder="如: 2001">
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-500">班级名称</label>
+                                <input type="text" name="className" id="className" class="form-control" required
+                                    placeholder="如: 软件2001">
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-500">年级</label>
+                                <input type="number" name="gradeYear" id="gradeYear" class="form-control" required
+                                    placeholder="如: 2020">
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-500">所属专业</label>
+                                <select name="majorId" id="majorId" class="form-control" required>
+                                    <option value="">请选择专业...</option>
+                                    <option th:each="m : ${majors}" th:value="${m.id}" th:text="${m.majorName}">
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 pt-0">
+                            <button type="button" class="btn btn-light" data-dismiss="modal">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function clearForm() {
+                $('#classId').val('');
+                $('#classCode').val('');
+                $('#className').val('');
+                $('#gradeYear').val('');
+                $('#majorId').val('');
+            }
+
+            function deleteClass(id) {
+                if (confirm('确定删除该班级吗？这将可能影响关联的学生！')) {
+                    $.get('/admin/class/delete/' + id, function (res) {
+                        if (res === 'success') {
+                            location.reload();
+                        } else {
+                            alert(res);
+                        }
+                    }).fail(function () {
+                        alert('请求失败，请检查网络或联系管理员');
+                    });
+                }
+            }
+
+            $(document).ready(function () {
+                $('.edit-btn').click(function () {
+                    var id = $(this).data('id');
+                    var code = $(this).data('code');
+                    var name = $(this).data('name');
+                    var major = $(this).data('major');
+                    var grade = $(this).data('grade');
+                    $('#classId').val(id);
+                    $('#classCode').val(code);
+                    $('#className').val(name);
+                    $('#gradeYear').val(grade);
+                    $('#majorId').val(major);
+                    $('#classModal').modal('show');
+                });
+
+                $('#classForm').submit(function (e) {
+                    e.preventDefault();
+                    $.post($(this).attr('action'), $(this).serialize(), function (res) {
+                        if (res === 'success') {
+                            location.reload();
+                        } else {
+                            alert('操作失败');
+                        }
+                    });
+                });
+            });
+        </script>
+    </div>
+</body>
+
+</html>

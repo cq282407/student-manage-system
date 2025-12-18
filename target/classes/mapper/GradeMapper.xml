@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studentgrade.dao.GradeMapper">
+
+    <resultMap id="GradeResultMap" type="Grade">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="score" column="score"/>
+        <result property="gradePoint" column="grade_point"/>
+        <result property="gradeLevel" column="grade_level"/>
+        <result property="examType" column="exam_type"/>
+        <result property="remark" column="remark"/>
+        <result property="recordTime" column="record_time"/>
+        <result property="updateTime" column="update_time"/>
+        <association property="student" javaType="User">
+            <id property="id" column="s_id"/>
+            <result property="username" column="s_username"/>
+            <result property="realName" column="s_real_name"/>
+        </association>
+        <association property="course" javaType="Course">
+            <id property="id" column="c_id"/>
+            <result property="courseName" column="c_course_name"/>
+            <result property="courseCode" column="c_course_code"/>
+            <result property="credit" column="c_credit"/>
+        </association>
+    </resultMap>
+
+    <select id="findById" resultMap="GradeResultMap">
+        SELECT g.*, s.id as s_id, s.username as s_username, s.real_name as s_real_name,
+               c.id as c_id, c.course_name as c_course_name, c.course_code as c_course_code, c.credit as c_credit
+        FROM grade g
+        LEFT JOIN sys_user s ON g.student_id = s.id
+        LEFT JOIN course c ON g.course_id = c.id
+        WHERE g.id = #{id}
+    </select>
+
+    <select id="findByStudentId" resultMap="GradeResultMap">
+        SELECT g.*, s.id as s_id, s.username as s_username, s.real_name as s_real_name,
+               c.id as c_id, c.course_name as c_course_name, c.course_code as c_course_code, c.credit as c_credit
+        FROM grade g
+        LEFT JOIN sys_user s ON g.student_id = s.id
+        LEFT JOIN course c ON g.course_id = c.id
+        WHERE g.student_id = #{studentId}
+        ORDER BY g.record_time DESC
+    </select>
+
+    <select id="findByCourseId" resultMap="GradeResultMap">
+        SELECT g.*, s.id as s_id, s.username as s_username, s.real_name as s_real_name,
+               c.id as c_id, c.course_name as c_course_name, c.course_code as c_course_code, c.credit as c_credit
+        FROM grade g
+        LEFT JOIN sys_user s ON g.student_id = s.id
+        LEFT JOIN course c ON g.course_id = c.id
+        WHERE g.course_id = #{courseId}
+        ORDER BY g.score DESC
+    </select>
+
+    <select id="findByStudentAndCourse" resultMap="GradeResultMap">
+        SELECT g.*, s.id as s_id, s.username as s_username, s.real_name as s_real_name,
+               c.id as c_id, c.course_name as c_course_name, c.course_code as c_course_code, c.credit as c_credit
+        FROM grade g
+        LEFT JOIN sys_user s ON g.student_id = s.id
+        LEFT JOIN course c ON g.course_id = c.id
+        WHERE g.student_id = #{studentId} AND g.course_id = #{courseId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO grade (student_id, course_id, score, grade_point, grade_level, exam_type, remark)
+        VALUES (#{studentId}, #{courseId}, #{score}, #{gradePoint}, #{gradeLevel}, #{examType}, #{remark})
+    </insert>
+
+    <update id="update">
+        UPDATE grade SET
+            score = #{score},
+            grade_point = #{gradePoint},
+            grade_level = #{gradeLevel},
+            exam_type = #{examType},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM grade WHERE id = #{id}
+    </delete>
+
+    <select id="avgScoreByStudentId" resultType="java.lang.Double">
+        SELECT AVG(score) FROM grade WHERE student_id = #{studentId}
+    </select>
+
+    <select id="avgScoreByCourseId" resultType="java.lang.Double">
+        SELECT AVG(score) FROM grade WHERE course_id = #{courseId}
+    </select>
+
+</mapper>

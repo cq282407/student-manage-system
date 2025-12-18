@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>专业管理</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="fas fa-layer-group mr-2 text-primary"></i>专业列表</span>
+                <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#majorModal"
+                    onclick="clearForm()">
+                    <i class="fas fa-plus"></i> 添加专业
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="pl-4">ID</th>
+                            <th>专业编码</th>
+                            <th>专业名称</th>
+                            <th>所属院系</th>
+                            <th class="text-right pr-4">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="m : ${majors}">
+                            <td class="pl-4 font-weight-bold" th:text="${m.id}"></td>
+                            <td th:text="${m.majorCode}"></td>
+                            <td class="font-weight-bold" th:text="${m.majorName}"></td>
+                            <td th:text="${m.department?.deptName}"></td>
+                            <td class="text-right pr-4">
+                                <button class="btn btn-sm btn-light text-primary mr-1 edit-btn" th:data-id="${m.id}"
+                                    th:data-code="${m.majorCode}" th:data-name="${m.majorName}"
+                                    th:data-dept="${m.deptId}" th:data-desc="${m.description}" title="编辑">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <a href="javascript:void(0)" th:onclick="'deleteMajor(' + ${m.id} + ')'"
+                                    class="btn btn-sm btn-light text-danger" title="删除">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="majorModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem;">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title font-weight-bold">专业信息</h5>
+                        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                    </div>
+                    <form action="/admin/major/save" method="post" id="majorForm">
+                        <div class="modal-body">
+                            <input type="hidden" name="id" id="majorId">
+                            <div class="form-group">
+                                <label class="font-weight-500">专业编码</label>
+                                <input type="text" name="majorCode" id="majorCode" class="form-control" required
+                                    placeholder="如: SE">
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-500">专业名称</label>
+                                <input type="text" name="majorName" id="majorName" class="form-control" required
+                                    placeholder="如: 软件工程">
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-500">所属院系</label>
+                                <select name="deptId" id="deptId" class="form-control" required>
+                                    <option value="">请选择院系...</option>
+                                    <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.deptName}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-500">描述</label>
+                                <textarea name="description" id="description" class="form-control" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 pt-0">
+                            <button type="button" class="btn btn-light" data-dismiss="modal">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function clearForm() {
+                $('#majorId').val('');
+                $('#majorCode').val('');
+                $('#majorName').val('');
+                $('#deptId').val('');
+                $('#description').val('');
+            }
+
+            function deleteMajor(id) {
+                if (confirm('确定删除该专业吗？这将可能影响关联的班级！')) {
+                    $.get('/admin/major/delete/' + id, function (res) {
+                        if (res === 'success') {
+                            location.reload();
+                        } else {
+                            alert(res);
+                        }
+                    }).fail(function () {
+                        alert('请求失败，请检查网络或联系管理员');
+                    });
+                }
+            }
+
+            $(document).ready(function () {
+                $('.edit-btn').click(function () {
+                    var id = $(this).data('id');
+                    var code = $(this).data('code');
+                    var name = $(this).data('name');
+                    var dept = $(this).data('dept');
+                    var desc = $(this).data('desc');
+                    $('#majorId').val(id);
+                    $('#majorCode').val(code);
+                    $('#majorName').val(name);
+                    $('#deptId').val(dept);
+                    $('#description').val(desc);
+                    $('#majorModal').modal('show');
+                });
+
+                $('#majorForm').submit(function (e) {
+                    e.preventDefault();
+                    $.post($(this).attr('action'), $(this).serialize(), function (res) {
+                        if (res === 'success') {
+                            location.reload();
+                        } else {
+                            alert('操作失败');
+                        }
+                    });
+                });
+            });
+        </script>
+    </div>
+</body>
+
+</html>

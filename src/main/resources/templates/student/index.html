@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>学生首页</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/4.6.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            padding-top: 20px;
+        }
+
+        .sidebar .logo {
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 15px 25px;
+            display: block;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 15px 25px;
+            margin: -20px -20px 20px -20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .stat-card.green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .stat-card.orange {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card h2 {
+            font-size: 36px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">🎓 成绩管理系统</div>
+        <a class="nav-link active" href="/student/index"><i class="fas fa-home"></i>首页</a>
+        <a class="nav-link" href="/student/courses/available"><i class="fas fa-plus-circle"></i>选课</a>
+        <a class="nav-link" href="/student/courses"><i class="fas fa-book"></i>我的课程</a>
+        <a class="nav-link" href="/student/grades"><i class="fas fa-chart-line"></i>我的成绩</a>
+        <div style="position: absolute; bottom: 20px; width: 100%;">
+            <a class="nav-link" href="/password"><i class="fas fa-key"></i>修改密码</a>
+            <a class="nav-link" href="/logout"><i class="fas fa-sign-out-alt"></i>退出登录</a>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="top-bar"><span>欢迎您，<strong th:text="${session.loginUser.realName}"></strong> 同学</span><span
+                class="badge badge-primary">学生</span></div>
+        <h4 class="mb-4">个人概览</h4>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stat-card"><i class="fas fa-book fa-2x"></i>
+                    <h2 th:text="${courseCount}">0</h2>
+                    <p>已选课程</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card green"><i class="fas fa-clipboard-check fa-2x"></i>
+                    <h2 th:text="${gradeCount}">0</h2>
+                    <p>已出成绩</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card orange"><i class="fas fa-chart-line fa-2x"></i>
+                    <h2 th:text="${avgScore}">-</h2>
+                    <p>平均分</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

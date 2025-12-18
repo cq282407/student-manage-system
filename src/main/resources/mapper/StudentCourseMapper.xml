@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studentgrade.dao.StudentCourseMapper">
+
+    <resultMap id="StudentCourseResultMap" type="StudentCourse">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="selectTime" column="select_time"/>
+        <result property="status" column="status"/>
+        <association property="student" javaType="User">
+            <id property="id" column="s_id"/>
+            <result property="username" column="s_username"/>
+            <result property="realName" column="s_real_name"/>
+        </association>
+        <association property="course" javaType="Course">
+            <id property="id" column="c_id"/>
+            <result property="courseName" column="c_course_name"/>
+            <result property="courseCode" column="c_course_code"/>
+            <result property="credit" column="c_credit"/>
+        </association>
+    </resultMap>
+
+    <select id="findByStudentId" resultMap="StudentCourseResultMap">
+        SELECT sc.*, s.id as s_id, s.username as s_username, s.real_name as s_real_name,
+               c.id as c_id, c.course_name as c_course_name, c.course_code as c_course_code, c.credit as c_credit
+        FROM student_course sc
+        LEFT JOIN sys_user s ON sc.student_id = s.id
+        LEFT JOIN course c ON sc.course_id = c.id
+        WHERE sc.student_id = #{studentId} AND sc.status = 1
+    </select>
+
+    <select id="findByCourseId" resultMap="StudentCourseResultMap">
+        SELECT sc.*, s.id as s_id, s.username as s_username, s.real_name as s_real_name,
+               c.id as c_id, c.course_name as c_course_name, c.course_code as c_course_code, c.credit as c_credit
+        FROM student_course sc
+        LEFT JOIN sys_user s ON sc.student_id = s.id
+        LEFT JOIN course c ON sc.course_id = c.id
+        WHERE sc.course_id = #{courseId} AND sc.status = 1
+    </select>
+
+    <select id="findByStudentAndCourse" resultMap="StudentCourseResultMap">
+        SELECT sc.*, s.id as s_id, s.username as s_username, s.real_name as s_real_name,
+               c.id as c_id, c.course_name as c_course_name, c.course_code as c_course_code, c.credit as c_credit
+        FROM student_course sc
+        LEFT JOIN sys_user s ON sc.student_id = s.id
+        LEFT JOIN course c ON sc.course_id = c.id
+        WHERE sc.student_id = #{studentId} AND sc.course_id = #{courseId}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO student_course (student_id, course_id, status)
+        VALUES (#{studentId}, #{courseId}, 1)
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE student_course SET status = #{status}
+        WHERE student_id = #{studentId} AND course_id = #{courseId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM student_course WHERE student_id = #{studentId} AND course_id = #{courseId}
+    </delete>
+
+    <select id="countByCourseId" resultType="int">
+        SELECT COUNT(*) FROM student_course WHERE course_id = #{courseId} AND status = 1
+    </select>
+
+</mapper>

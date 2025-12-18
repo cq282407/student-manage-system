@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studentgrade.dao.UserMapper">
+
+    <resultMap id="UserResultMap" type="User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="realName" column="real_name"/>
+        <result property="role" column="role"/>
+        <result property="gender" column="gender"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="classId" column="class_id"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <association property="department" javaType="Department">
+            <id property="id" column="d_id"/>
+            <result property="deptName" column="d_dept_name"/>
+        </association>
+        <association property="clazz" javaType="Clazz">
+            <id property="id" column="c_id"/>
+            <result property="className" column="c_class_name"/>
+        </association>
+    </resultMap>
+
+    <select id="findByUsername" resultMap="UserResultMap">
+        SELECT u.*, d.id as d_id, d.dept_name as d_dept_name, c.id as c_id, c.class_name as c_class_name
+        FROM sys_user u
+        LEFT JOIN department d ON u.dept_id = d.id
+        LEFT JOIN clazz c ON u.class_id = c.id
+        WHERE u.username = #{username}
+    </select>
+
+    <select id="findById" resultMap="UserResultMap">
+        SELECT u.*, d.id as d_id, d.dept_name as d_dept_name, c.id as c_id, c.class_name as c_class_name
+        FROM sys_user u
+        LEFT JOIN department d ON u.dept_id = d.id
+        LEFT JOIN clazz c ON u.class_id = c.id
+        WHERE u.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="UserResultMap">
+        SELECT u.*, d.id as d_id, d.dept_name as d_dept_name, c.id as c_id, c.class_name as c_class_name
+        FROM sys_user u
+        LEFT JOIN department d ON u.dept_id = d.id
+        LEFT JOIN clazz c ON u.class_id = c.id
+        ORDER BY u.id
+    </select>
+
+    <select id="findByRole" resultMap="UserResultMap">
+        SELECT u.*, d.id as d_id, d.dept_name as d_dept_name, c.id as c_id, c.class_name as c_class_name
+        FROM sys_user u
+        LEFT JOIN department d ON u.dept_id = d.id
+        LEFT JOIN clazz c ON u.class_id = c.id
+        WHERE u.role = #{role}
+        ORDER BY u.id
+    </select>
+
+    <select id="findByDeptId" resultMap="UserResultMap">
+        SELECT u.*, d.id as d_id, d.dept_name as d_dept_name, c.id as c_id, c.class_name as c_class_name
+        FROM sys_user u
+        LEFT JOIN department d ON u.dept_id = d.id
+        LEFT JOIN clazz c ON u.class_id = c.id
+        WHERE u.dept_id = #{deptId}
+        ORDER BY u.id
+    </select>
+
+    <select id="findByClassId" resultMap="UserResultMap">
+        SELECT u.*, d.id as d_id, d.dept_name as d_dept_name, c.id as c_id, c.class_name as c_class_name
+        FROM sys_user u
+        LEFT JOIN department d ON u.dept_id = d.id
+        LEFT JOIN clazz c ON u.class_id = c.id
+        WHERE u.class_id = #{classId}
+        ORDER BY u.id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password, real_name, role, gender, phone, email, dept_id, class_id, status)
+        VALUES (#{username}, #{password}, #{realName}, #{role}, #{gender}, #{phone}, #{email}, #{deptId}, #{classId}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE sys_user SET
+            real_name = #{realName},
+            gender = #{gender},
+            phone = #{phone},
+            email = #{email},
+            dept_id = #{deptId},
+            class_id = #{classId},
+            status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <update id="updatePassword">
+        UPDATE sys_user SET password = #{password} WHERE id = #{id}
+    </update>
+
+    <select id="countByRole" resultType="int">
+        SELECT COUNT(*) FROM sys_user WHERE role = #{role}
+    </select>
+
+</mapper>

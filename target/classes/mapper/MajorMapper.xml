@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.studentgrade.dao.MajorMapper">
+
+    <resultMap id="MajorResultMap" type="Major">
+        <id property="id" column="id"/>
+        <result property="majorName" column="major_name"/>
+        <result property="majorCode" column="major_code"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="description" column="description"/>
+        <association property="department" javaType="Department">
+            <id property="id" column="d_id"/>
+            <result property="deptName" column="d_dept_name"/>
+        </association>
+    </resultMap>
+
+    <select id="findById" resultMap="MajorResultMap">
+        SELECT m.*, d.id as d_id, d.dept_name as d_dept_name
+        FROM major m LEFT JOIN department d ON m.dept_id = d.id
+        WHERE m.id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="MajorResultMap">
+        SELECT m.*, d.id as d_id, d.dept_name as d_dept_name
+        FROM major m LEFT JOIN department d ON m.dept_id = d.id
+        ORDER BY m.id
+    </select>
+
+    <select id="findByDeptId" resultMap="MajorResultMap">
+        SELECT m.*, d.id as d_id, d.dept_name as d_dept_name
+        FROM major m LEFT JOIN department d ON m.dept_id = d.id
+        WHERE m.dept_id = #{deptId}
+        ORDER BY m.id
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO major (major_name, major_code, dept_id, description)
+        VALUES (#{majorName}, #{majorCode}, #{deptId}, #{description})
+    </insert>
+
+    <update id="update">
+        UPDATE major SET major_name = #{majorName}, major_code = #{majorCode}, dept_id = #{deptId}, description = #{description}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM major WHERE id = #{id}
+    </delete>
+
+</mapper>

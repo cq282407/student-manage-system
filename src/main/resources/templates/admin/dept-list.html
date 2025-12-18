@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:replace="common/layout :: layout(~{::title}, ~{::content})">
+
+<head>
+    <title>院系管理</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="fas fa-building mr-2 text-primary"></i>院系列表</span>
+                <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#deptModal"
+                    onclick="clearForm()">
+                    <i class="fas fa-plus"></i> 添加院系
+                </button>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="pl-4">ID</th>
+                            <th>院系编码</th>
+                            <th>院系名称</th>
+                            <th class="text-right pr-4">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="dept : ${departments}">
+                            <td class="pl-4 font-weight-bold" th:text="${dept.id}"></td>
+                            <td th:text="${dept.deptCode}"></td>
+                            <td class="font-weight-bold" th:text="${dept.deptName}"></td>
+                            <td class="text-right pr-4">
+                                <button class="btn btn-sm btn-light text-primary mr-1 edit-btn" th:data-id="${dept.id}"
+                                    th:data-code="${dept.deptCode}" th:data-name="${dept.deptName}"
+                                    th:data-desc="${dept.description}" title="编辑">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <a href="javascript:void(0)" th:onclick="'deleteDept(' + ${dept.id} + ')'"
+                                    class="btn btn-sm btn-light text-danger" title="删除">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Confirm Modal using existing structure/logic but styled better -->
+        <div class="modal fade" id="deptModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem;">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title font-weight-bold">院系信息</h5>
+                        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                    </div>
+                    <form action="/admin/dept/save" method="post" id="deptForm">
+                        <div class="modal-body">
+                            <input type="hidden" name="id" id="deptId">
+                            <div class="form-group">
+                                <label class="font-weight-500">院系编码</label>
+                                <input type="text" name="deptCode" id="deptCode" class="form-control" required
+                                    placeholder="如: CS">
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-500">院系名称</label>
+                                <input type="text" name="deptName" id="deptName" class="form-control" required
+                                    placeholder="如: 计算机学院">
+                            </div>
+                            <div class="form-group">
+                                <label class="font-weight-500">描述</label>
+                                <textarea name="description" id="description" class="form-control" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 pt-0">
+                            <button type="button" class="btn btn-light" data-dismiss="modal">取消</button>
+                            <button type="submit" class="btn btn-primary">保存</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function clearForm() {
+                $('#deptId').val('');
+                $('#deptCode').val('');
+                $('#deptName').val('');
+                $('#description').val('');
+            }
+
+            function deleteDept(id) {
+                if (confirm('确定删除该院系吗？这将可能影响关联的专业！')) {
+                    $.get('/admin/dept/delete/' + id, function (res) {
+                        if (res === 'success') {
+                            location.reload();
+                        } else {
+                            alert(res);
+                        }
+                    }).fail(function () {
+                        alert('请求失败，请检查网络或联系管理员');
+                    });
+                }
+            }
+
+            $(document).ready(function () {
+                $('.edit-btn').click(function () {
+                    var id = $(this).data('id');
+                    var code = $(this).data('code');
+                    var name = $(this).data('name');
+                    var desc = $(this).data('desc');
+                    $('#deptId').val(id);
+                    $('#deptCode').val(code);
+                    $('#deptName').val(name);
+                    $('#description').val(desc);
+                    $('#deptModal').modal('show');
+                });
+
+                $('#deptForm').submit(function (e) {
+                    e.preventDefault();
+                    $.post($(this).attr('action'), $(this).serialize(), function (res) {
+                        if (res === 'success') {
+                            location.reload();
+                        } else {
+                            alert('操作失败');
+                        }
+                    });
+                });
+            });
+        </script>
+    </div>
+</body>
+
+</html>
